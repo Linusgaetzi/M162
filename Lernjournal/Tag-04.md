@@ -49,6 +49,15 @@ Der Durchschnitt in **B12** wird automatisch berechnet mit:
 
 **Diagramm erstellen in Excel:** Daten inkl. Überschriften markieren → *Einfügen* → *Diagramme* → Typ wählen → mit dem **+** (Diagrammelemente) Titel, Achsentitel, Legende und Datenbeschriftungen ergänzen → bei Bedarf *Daten auswählen* oder *Diagrammtyp ändern*.
 
+### Aufträge zu den Diagrammen
+
+Nach der Theorie gab es eine Lehrerdemo zur Erstellung von Excel-Diagrammen. Danach folgten diese Aufträge:
+
+- **Parteizugehörigkeit:** Diagramm-Auftrag in Excel ([Auftrag_DiagrammeI](https://gitlab.com/ch-tbz-it/Stud/m162/-/blob/main/Auswertungen_Excel/Auftr%C3%A4ge/Auftrag_DiagrammeI.md))
+- **Corona Situation:** Diagramm-Auftrag in Excel ([Auftrag_DiagrammeII](https://gitlab.com/ch-tbz-it/Stud/m162/-/blob/main/Auswertungen_Excel/Auftr%C3%A4ge/Auftrag_DiagrammeII.md))
+- **Hans Rosling's The Joy of Stats:** Schwachstellen der Präsentation finden (siehe Auftrag 5)
+- **Konsumentenpreise** (für Lernturbos): Diagramm-Auftrag in Excel ([Auftrag_Konsumentenpreise](https://gitlab.com/ch-tbz-it/Stud/m162/-/blob/main/Auswertungen_Excel/Auftr%C3%A4ge/Auftrag_Konsumentenpreise.md))
+
 ## Auftrag 5 Schwachstellen in «Hans Rosling's 200 Countries, 200 Years» (The Joy of Stats)
 
 - Die x-Achse (Einkommen pro Person) ist **logarithmisch**, was nicht erklärt wird. Die Abstände zwischen armen und reichen Ländern wirken kleiner, als sie sind.
