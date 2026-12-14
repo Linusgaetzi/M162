@@ -23,22 +23,6 @@ Wenn eine Beziehung **netzwerkförmig** ist (m:m), braucht es eine **Zwischentab
 erDiagram
     Feld ||--o{ Anbau : "hat"
     Nutzpflanze ||--o{ Anbau : "wird angebaut"
-    Feld {
-        int Feldnummer PK
-        varchar Bezeichnung
-        int Flaeche
-    }
-    Anbau {
-        int Feldnummer FK
-        int Pflanzennummer FK
-        date Aussaatdatum
-        int Flaeche
-    }
-    Nutzpflanze {
-        int Pflanzennummer PK
-        varchar Name
-        varchar Erntezeit
-    }
 ```
 
 **Auftrag B:** Aussaatdatum und angebaute Fläche gehören zum Anbau, also kommen sie in die Zwischentabelle **Anbau**.
@@ -81,22 +65,6 @@ Anbau
 erDiagram
     Musikgruppe ||--o{ Musiktitel : "spielt"
     Musikgenre ||--o{ Musiktitel : "hat"
-    Musiktitel {
-        varchar ISRC PK
-        varchar Name
-        int Dauer
-        boolean Favorit
-        int GruppeID FK
-        int GenreID FK
-    }
-    Musikgruppe {
-        int GruppeID PK
-        varchar Name
-    }
-    Musikgenre {
-        int GenreID PK
-        varchar Name
-    }
 ```
 
 Musiktitel
@@ -124,8 +92,6 @@ Musikgenre
 | GenreID | Integer | X | | X | X |
 | Name | VarChar | | | X | |
 
-**Lernturbos:** Wenn ein Titel von mehreren Musikern gespielt wird, ist die Beziehung **m:mc**. Dann braucht es eine Zwischentabelle **TitelMusiker** mit ISRC und MusikerID.
-
 ---
 
 ## Aufgabe 3: Gefahrguttransporte
@@ -148,27 +114,6 @@ erDiagram
     Depot ||--o{ Lastwagen : "hat"
     Lastwagen ||--o{ Transport : "fährt"
     Gefahrgut ||--o{ Transport : "wird transportiert"
-    Depot {
-        int Depotnummer PK
-        varchar Standort
-        int MaxLastwagen
-    }
-    Lastwagen {
-        varchar Kontrollschild PK
-        varchar Marke
-        int MaxNutzlast
-        int Depotnummer FK
-    }
-    Transport {
-        varchar Kontrollschild FK
-        varchar UNNummer FK
-        int MengeKg
-    }
-    Gefahrgut {
-        varchar UNNummer PK
-        varchar Bezeichnung
-        int Klasse
-    }
 ```
 
 Depot
@@ -226,39 +171,6 @@ erDiagram
     Spiel ||--o{ Ticket : "hat"
     Sitzplatz ||--o{ Ticket : "gehört zu"
     Mannschaft ||--o{ Spiel : "spielt"
-    Kunde {
-        int KundeID PK
-        varchar Name
-        date Geburtsdatum
-        boolean Staedtisch
-        boolean Gesperrt
-        boolean Saisonkarte
-    }
-    Sitzplatz {
-        int SitzplatzID PK
-        varchar Sektor
-        int Reihe
-        int Nummer
-        boolean Rollstuhl
-    }
-    Spiel {
-        int SpielID PK
-        date Datum
-        int HeimteamID FK
-        int GastteamID FK
-        varchar Schiedsrichter
-    }
-    Mannschaft {
-        int MannschaftID PK
-        varchar Name
-    }
-    Ticket {
-        int TicketID PK
-        int KundeID FK
-        int SpielID FK
-        int SitzplatzID FK
-        decimal Preis
-    }
 ```
 
 Kunde
