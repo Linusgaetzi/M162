@@ -1,37 +1,38 @@
-# Tag 6 – Datenbankdesign: ERD und Tabellenbeschreibungen
+# Tag 6 – Datenbankdesign üben
 
 ## Zusammenfassung
 
-Vorgehen bei jeder Aufgabe: Entitäten finden → Attribute und Domänen → Schlüssel → Beziehungen und Kardinalitäten → ERD (netzwerkförmige Beziehungen mit Zwischentabelle auflösen) → Tabellenbeschreibungen.
-Informationen, die zur **Kombination** von zwei Entitäten gehören (z. B. Aussaatdatum, Menge), kommen in die **Zwischentabelle**.
+Heute habe ich an vier Beispielen geübt, wie man aus einem Text ein Datenbankdesign macht:
+
+1. Entitäten (Tabellen) suchen
+2. Attribute und Domänen festlegen
+3. Primärschlüssel bestimmen
+4. Beziehungen und Kardinalitäten festlegen
+5. ERD zeichnen und Tabellenbeschreibungen machen
+
+Wenn eine Beziehung **netzwerkförmig** ist (m:m), braucht es eine **Zwischentabelle**. Informationen, die zu beiden Tabellen gehören, kommen in die Zwischentabelle.
 
 ---
 
-## Aufgabe 1: Landwirtschaft – Felder und Nutzpflanzen
+## Aufgabe 1: Landwirtschaft
 
 **Entitäten:** Feld, Nutzpflanze
-**Schlüssel:** Feldnummer und Pflanzennummer (laut Vorgabe eindeutig)
-**Beziehung:** Feld mc ──── mc Nutzpflanze (netzwerkförmig) → Zwischentabelle **Anbau**
-
-```
-Feld  1 ──── mc  Anbau  mc ──── 1  Nutzpflanze
-```
+**Beziehung:** Ein Feld hat mehrere Pflanzen, eine Pflanze wächst auf mehreren Feldern → **mc:mc** → Zwischentabelle **Anbau**
 
 ```mermaid
 erDiagram
     Feld ||--o{ Anbau : "hat"
-    Nutzpflanze ||--o{ Anbau : "wird angebaut in"
+    Nutzpflanze ||--o{ Anbau : "wird angebaut"
     Feld {
         int Feldnummer PK
         varchar Bezeichnung
-        int Flaeche "m2"
+        int Flaeche
     }
     Anbau {
-        int AnbauID PK
         int Feldnummer FK
         int Pflanzennummer FK
         date Aussaatdatum
-        int AngebauteFlaeche "m2"
+        int Flaeche
     }
     Nutzpflanze {
         int Pflanzennummer PK
@@ -40,45 +41,50 @@ erDiagram
     }
 ```
 
-**Auftrag B:** Aussaatdatum und angebaute Fläche gehören zum Anbau (diese Pflanze auf diesem Feld) → Attribute der Zwischentabelle **Anbau**.
-**Lernturbo:** Damit dieselbe Pflanze mehrmals auf dem gleichen Feld angebaut werden kann, bekommt Anbau eine eigene **AnbauID** als PK.
+**Auftrag B:** Aussaatdatum und angebaute Fläche gehören zum Anbau, also kommen sie in die Zwischentabelle **Anbau**.
 
-| Feld | Domäne | PK | FK | NOT NULL | UNIQUE |
+Feld
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
 | Feldnummer | Integer | X | | X | X |
-| Bezeichnung | VarChar(50) | | | X | |
-| Fläche | Integer (m², > 0) | | | X | |
+| Bezeichnung | VarChar | | | X | |
+| Fläche | Integer | | | X | |
 
-| Nutzpflanze | Domäne | PK | FK | NOT NULL | UNIQUE |
+Nutzpflanze
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
 | Pflanzennummer | Integer | X | | X | X |
-| Name | VarChar(50) | | | X | |
-| Erntezeit | VarChar(30) | | | | |
+| Name | VarChar | | | X | |
+| Erntezeit | VarChar | | | | |
 
-| Anbau | Domäne | PK | FK | NOT NULL | UNIQUE |
+Anbau
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
-| AnbauID | Integer | X | | X | X |
-| Feldnummer | Integer | | X | X | |
-| Pflanzennummer | Integer | | X | X | |
+| Feldnummer | Integer | X | X | X | |
+| Pflanzennummer | Integer | X | X | X | |
 | Aussaatdatum | Date | | | X | |
-| AngebauteFläche | Integer (m², > 0) | | | X | |
+| Fläche | Integer | | | X | |
 
 ---
 
 ## Aufgabe 2: Musiksammlung
 
 **Entitäten:** Musiktitel, Musikgruppe, Musikgenre
-**Schlüssel:** ISRC beim Musiktitel (weltweit eindeutig), sonst künstliche IDs
-**Beziehungen:** Musiktitel mc ──── 1 Musikgruppe, Musiktitel mc ──── 1 Musikgenre (beide hierarchisch, keine Zwischentabelle nötig)
+**Beziehungen:**
+- Ein Titel hat genau 1 Gruppe, eine Gruppe hat 0 bis viele Titel → **mc:1**
+- Ein Titel hat genau 1 Genre, ein Genre hat 0 bis viele Titel → **mc:1**
 
 ```mermaid
 erDiagram
     Musikgruppe ||--o{ Musiktitel : "spielt"
-    Musikgenre ||--o{ Musiktitel : "umfasst"
+    Musikgenre ||--o{ Musiktitel : "hat"
     Musiktitel {
-        char ISRC PK
+        varchar ISRC PK
         varchar Name
-        int Abspieldauer "Sekunden"
+        int Dauer
         boolean Favorit
         int GruppeID FK
         int GenreID FK
@@ -89,264 +95,216 @@ erDiagram
     }
     Musikgenre {
         int GenreID PK
-        varchar Bezeichnung
+        varchar Name
     }
 ```
 
-| Musiktitel | Domäne | PK | FK | NOT NULL | UNIQUE |
+Musiktitel
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
-| ISRC | Char(12) | X | | X | X |
-| Name | VarChar(100) | | | X | |
-| Abspieldauer | Integer (Sek., > 0) | | | X | |
-| Favorit | Boolean | | | X | |
+| ISRC | VarChar | X | | X | X |
+| Name | VarChar | | | X | |
+| Dauer (Sekunden) | Integer | | | X | |
+| Favorit | Boolean | | | | |
 | GruppeID | Integer | | X | X | |
 | GenreID | Integer | | X | X | |
 
-| Musikgruppe / Musikgenre | Domäne | PK | FK | NOT NULL | UNIQUE |
+Musikgruppe
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
-| GruppeID / GenreID | Integer | X | | X | X |
-| Name / Bezeichnung | VarChar(100) | | | X | X |
+| GruppeID | Integer | X | | X | X |
+| Name | VarChar | | | X | |
 
-**Lernturbo:** Musiker statt Gruppe → Musiktitel mc ──── m Musiker (netzwerkförmig) → Zwischentabelle **TitelMusiker**
+Musikgenre
 
-```mermaid
-erDiagram
-    Musiktitel ||--|{ TitelMusiker : "wird gespielt von"
-    Musiker ||--o{ TitelMusiker : "spielt"
-    TitelMusiker {
-        char ISRC PK, FK
-        int MusikerID PK, FK
-        varchar Instrument
-    }
-    Musiker {
-        int MusikerID PK
-        varchar Vorname
-        varchar Nachname
-    }
-```
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+|---|---|---|---|---|---|
+| GenreID | Integer | X | | X | X |
+| Name | VarChar | | | X | |
+
+**Lernturbos:** Wenn ein Titel von mehreren Musikern gespielt wird, ist die Beziehung **m:mc**. Dann braucht es eine Zwischentabelle **TitelMusiker** mit ISRC und MusikerID.
 
 ---
 
 ## Aufgabe 3: Gefahrguttransporte
 
-### Auftrag A: Recherche
+### Auftrag A
 
-- **Gefahrgut:** Stoffe, die beim Transport Menschen, Tiere oder Umwelt gefährden können (brennbar, explosiv, giftig, ätzend). Regeln für die Strasse: **ADR**.
-- **UN-Nummer:** vierstellige Nummer, die einen gefährlichen Stoff eindeutig kennzeichnet (steht auf der orangen Warntafel). Beispiele: **1203** Benzin, **1830** Schwefelsäure, **0336** Feuerwerkskörper.
-- **Gefahrgutklasse:** Einteilung nach Hauptgefahr in 9 Klassen, z. B. 1 = explosiv, 3 = entzündbare Flüssigkeiten, 8 = ätzend.
+- **Gefahrgut:** Stoffe, die gefährlich sind, z. B. weil sie brennen, explodieren oder giftig sind.
+- **UN-Nummer:** eine Nummer mit 4 Ziffern für jeden gefährlichen Stoff. Beispiele: 1203 = Benzin, 1830 = Schwefelsäure, 0336 = Feuerwerk
+- **Gefahrgutklasse:** Die Gefahrgüter sind in 9 Klassen eingeteilt, z. B. Klasse 1 = explosiv, Klasse 3 = brennbare Flüssigkeit.
 
-### Auftrag B: Datenbankdesign
+### Auftrag B
 
-**Entitäten:** Lastwagen, Gefahrgut, Fahrzeugdepot
-**Schlüssel:** Kontrollschild, UN-Nummer, Depotnummer (Char(4) bei der UN-Nummer, weil sie mit 0 beginnen kann)
+**Entitäten:** Lastwagen, Gefahrgut, Depot
 **Beziehungen:**
-- Lastwagen mc ──── 1 Fahrzeugdepot (hierarchisch)
-- Lastwagen mc ──── mc Gefahrgut (netzwerkförmig) → Zwischentabelle **Transport**
-
-```
-Fahrzeugdepot  1 ──── mc  Lastwagen  1 ──── mc  Transport  mc ──── 1  Gefahrgut
-```
+- Ein Lastwagen gehört zu genau 1 Depot, ein Depot hat mehrere Lastwagen → **mc:1**
+- Ein Lastwagen fährt mehrere Gefahrgüter, ein Gefahrgut fährt in mehreren Lastwagen → **mc:mc** → Zwischentabelle **Transport**
 
 ```mermaid
 erDiagram
-    Fahrzeugdepot ||--o{ Lastwagen : "stationiert"
+    Depot ||--o{ Lastwagen : "hat"
     Lastwagen ||--o{ Transport : "fährt"
-    Gefahrgut ||--o{ Transport : "wird transportiert in"
-    Fahrzeugdepot {
+    Gefahrgut ||--o{ Transport : "wird transportiert"
+    Depot {
         int Depotnummer PK
         varchar Standort
-        int MaxAnzahlLastwagen
+        int MaxLastwagen
     }
     Lastwagen {
         varchar Kontrollschild PK
         varchar Marke
-        int MaxNutzlast "kg"
+        int MaxNutzlast
         int Depotnummer FK
     }
     Transport {
-        varchar Kontrollschild PK, FK
-        char UNNummer PK, FK
+        varchar Kontrollschild FK
+        varchar UNNummer FK
         int MengeKg
     }
     Gefahrgut {
-        char UNNummer PK
+        varchar UNNummer PK
         varchar Bezeichnung
-        varchar Gefahrgutklasse
+        int Klasse
     }
 ```
 
-| Fahrzeugdepot | Domäne | PK | FK | NOT NULL | UNIQUE |
+Depot
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
 | Depotnummer | Integer | X | | X | X |
-| Standort | VarChar(50) | | | X | |
-| MaxAnzahlLastwagen | Integer (> 0) | | | X | |
+| Standort | VarChar | | | X | |
+| MaxLastwagen | Integer | | | X | |
 
-| Lastwagen | Domäne | PK | FK | NOT NULL | UNIQUE |
+Lastwagen
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
-| Kontrollschild | VarChar(10) | X | | X | X |
-| Marke | VarChar(30) | | | X | |
-| MaxNutzlast | Integer (kg, > 0) | | | X | |
+| Kontrollschild | VarChar | X | | X | X |
+| Marke | VarChar | | | X | |
+| MaxNutzlast (kg) | Integer | | | X | |
 | Depotnummer | Integer | | X | X | |
 
-| Gefahrgut | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| UNNummer | Char(4) | X | | X | X |
-| Bezeichnung | VarChar(100) | | | X | |
-| Gefahrgutklasse | VarChar(4) | | | X | |
+Gefahrgut
 
-| Transport | Domäne | PK | FK | NOT NULL | UNIQUE |
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
-| Kontrollschild | VarChar(10) | X | X | X | (X)* |
-| UNNummer | Char(4) | X | X | X | (X)* |
-| MengeKg | Integer (kg, > 0) | | | X | |
+| UNNummer | VarChar | X | | X | X |
+| Bezeichnung | VarChar | | | X | |
+| Klasse | Integer | | | X | |
 
-\* Nur die Kombination ist eindeutig.
+Transport
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+|---|---|---|---|---|---|
+| Kontrollschild | VarChar | X | X | X | |
+| UNNummer | VarChar | X | X | X | |
+| MengeKg | Integer | | | X | |
 
 ### Auftrag C
 
-Die Menge hängt von Lastwagen **und** Gefahrgut ab → Attribut **MengeKg** in der Zwischentabelle **Transport**.
+Die Menge gehört zu einem Lastwagen **und** einem Gefahrgut, darum kommt **MengeKg** in die Zwischentabelle **Transport**.
 
 ---
 
-## Aufgabe 4: Ticketservice Fussballstadion «Letziturm»
+## Aufgabe 4: Ticketservice Fussballstadion
 
-### Analyse: Annahmen (Fragen an Herrn Muster)
+**Offene Fragen an Herrn Muster:** Braucht man an der Abendkasse ein Konto? Wie wird der Preis genau berechnet? Gilt die Saisonkarte für einen festen Platz?
 
-| Offene Frage | Annahme |
-|---|---|
-| Woran erkennt man städtische Besucher? | Attribut Städtisch im Kundenkonto |
-| Wie wird der Preis berechnet? | Grundpreis der Platzkategorie × Attraktivität des Spiels |
-| Braucht man an der Abendkasse ein Konto? | Nein, Ticket ohne Kunde möglich |
-| Gilt eine Saisonkarte für einen fixen Platz? | Ja, ein Platz pro Saison |
-| Wie viele Schiedsrichter werden gespeichert? | Nur der Hauptschiedsrichter |
-
-### Beziehungen
-
-| Beziehung | Kardinalität |
-|---|---|
-| Sektor – Sitzplatz | 1 : m |
-| Preiskategorie – Sitzplatz | 1 : mc |
-| Mannschaft – Spiel (Heim / Gast) | je 1 : mc |
-| Schiedsrichter – Spiel | 1 : mc |
-| Spiel – Sitzplatz | mc : mc → Zwischentabelle **Ticket** |
-| Kunde – Ticket | c : mc (kein Kunde bei Abendkasse) |
-| Kunde – Sitzplatz | mc : mc → Zwischentabelle **Saisonkarte** |
+**Entitäten:** Kunde, Sitzplatz, Spiel, Mannschaft, Ticket
+**Beziehungen:**
+- Ein Spiel hat viele Sitzplätze, ein Sitzplatz wird bei vielen Spielen verkauft → **mc:mc** → Zwischentabelle **Ticket**
+- Ein Kunde kauft 0 bis viele Tickets, ein Ticket gehört zu 0 oder 1 Kunde (Abendkasse ohne Konto) → **mc:c**
+- Ein Spiel hat 2 Mannschaften (Heim und Gast), eine Mannschaft spielt viele Spiele
 
 ```mermaid
 erDiagram
-    Sektor ||--|{ Sitzplatz : "umfasst"
-    Preiskategorie ||--o{ Sitzplatz : "bestimmt Preis von"
-    Mannschaft ||--o{ Spiel : "Heimteam"
-    Mannschaft ||--o{ Spiel : "Gastteam"
-    Schiedsrichter ||--o{ Spiel : "pfeift"
-    Spiel ||--o{ Ticket : "hat"
-    Sitzplatz ||--o{ Ticket : "wird verkauft als"
     Kunde |o--o{ Ticket : "kauft"
-    Kunde ||--o{ Saisonkarte : "besitzt"
-    Sitzplatz ||--o{ Saisonkarte : "ist reserviert für"
+    Spiel ||--o{ Ticket : "hat"
+    Sitzplatz ||--o{ Ticket : "gehört zu"
+    Mannschaft ||--o{ Spiel : "spielt"
     Kunde {
         int KundeID PK
-        varchar Vorname
-        varchar Nachname
+        varchar Name
         date Geburtsdatum
-        varchar Email UK
         boolean Staedtisch
         boolean Gesperrt
-    }
-    Sektor {
-        char SektorID PK "A-D"
-    }
-    Preiskategorie {
-        int KategorieID PK
-        varchar Bezeichnung
-        decimal Grundpreis
+        boolean Saisonkarte
     }
     Sitzplatz {
         int SitzplatzID PK
-        char SektorID FK
-        int KategorieID FK
+        varchar Sektor
         int Reihe
-        int Nummer "1-500"
-        boolean Rollstuhlnische
+        int Nummer
+        boolean Rollstuhl
+    }
+    Spiel {
+        int SpielID PK
+        date Datum
+        int HeimteamID FK
+        int GastteamID FK
+        varchar Schiedsrichter
     }
     Mannschaft {
         int MannschaftID PK
         varchar Name
     }
-    Schiedsrichter {
-        int SchiedsrichterID PK
-        varchar Name
-    }
-    Spiel {
-        int SpielID PK
-        datetime Anpfiff
-        decimal Attraktivitaet
-        int HeimteamID FK
-        int GastteamID FK
-        int SchiedsrichterID FK
-    }
     Ticket {
         int TicketID PK
+        int KundeID FK
         int SpielID FK
         int SitzplatzID FK
-        int KundeID FK
-        decimal Preis
-        varchar Verkaufskanal
-    }
-    Saisonkarte {
-        int SaisonkarteID PK
-        int KundeID FK
-        int SitzplatzID FK
-        char Saison
         decimal Preis
     }
 ```
 
-### Tabellenbeschreibungen
+Kunde
 
-| Kunde | Domäne | PK | FK | NOT NULL | UNIQUE |
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
 | KundeID | Integer | X | | X | X |
-| Vorname, Nachname | VarChar(50) | | | X | |
-| Geburtsdatum | Date (mind. 16 Jahre) | | | X | |
-| Email | VarChar(100) | | | X | X |
+| Name | VarChar | | | X | |
+| Geburtsdatum | Date | | | X | |
 | Städtisch | Boolean | | | X | |
 | Gesperrt | Boolean | | | X | |
+| Saisonkarte | Boolean | | | X | |
 
-| Sitzplatz | Domäne | PK | FK | NOT NULL | UNIQUE |
+Sitzplatz
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
 | SitzplatzID | Integer | X | | X | X |
-| SektorID | Char(1) (A–D) | | X | X | (X)* |
-| KategorieID | Integer | | X | X | |
+| Sektor (A–D) | VarChar | | | X | |
 | Reihe | Integer | | | X | |
-| Nummer | Integer (1–500) | | | X | (X)* |
-| Rollstuhlnische | Boolean | | | X | |
+| Nummer (1–500) | Integer | | | X | |
+| Rollstuhl | Boolean | | | X | |
 
-| Spiel | Domäne | PK | FK | NOT NULL | UNIQUE |
+Spiel
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
 | SpielID | Integer | X | | X | X |
-| Anpfiff | DateTime | | | X | |
-| Attraktivität | Decimal(3,2) | | | X | |
-| HeimteamID, GastteamID | Integer | | X | X | |
-| SchiedsrichterID | Integer | | X | X | |
+| Datum | Date | | | X | |
+| HeimteamID | Integer | | X | X | |
+| GastteamID | Integer | | X | X | |
+| Schiedsrichter | VarChar | | | X | |
 
-| Ticket | Domäne | PK | FK | NOT NULL | UNIQUE |
+Mannschaft
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
+|---|---|---|---|---|---|
+| MannschaftID | Integer | X | | X | X |
+| Name | VarChar | | | X | X |
+
+Ticket
+
+| Attribut | Domäne | PK | FK | NOT NULL | UNIQUE |
 |---|---|---|---|---|---|
 | TicketID | Integer | X | | X | X |
-| SpielID | Integer | | X | X | (X)** |
-| SitzplatzID | Integer | | X | X | (X)** |
-| KundeID | Integer (leer bei Abendkasse) | | X | | |
-| Preis | Decimal(6,2) | | | X | |
-| Verkaufskanal | VarChar (Vorverkauf / Abendkasse) | | | X | |
-
-| Saisonkarte | Domäne | PK | FK | NOT NULL | UNIQUE |
-|---|---|---|---|---|---|
-| SaisonkarteID | Integer | X | | X | X |
-| KundeID | Integer | | X | X | |
-| SitzplatzID | Integer | | X | X | (X)*** |
-| Saison | Char(9) (z. B. 2026/2027) | | | X | (X)*** |
-| Preis | Decimal(7,2) | | | X | |
-
-Sektor (SektorID), Preiskategorie (KategorieID, Bezeichnung, Grundpreis), Mannschaft (MannschaftID, Name) und Schiedsrichter (SchiedsrichterID, Name) sind einfache Tabellen mit Integer- bzw. Char-PK.
-
-\* Sektor + Nummer eindeutig · \*\* ein Platz pro Spiel nur einmal verkauft · \*\*\* ein Platz pro Saison nur einmal vergeben
+| KundeID | Integer | | X | | |
+| SpielID | Integer | | X | X | |
+| SitzplatzID | Integer | | X | X | |
+| Preis | Decimal | | | X | |
